@@ -4,3 +4,8 @@ build/
 *.so
 *.dylib
 .DS_Store
+
+# Web app
+web/.next/
+web/node_modules/
+web/CLAUDE.local.md
