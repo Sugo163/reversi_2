@@ -12,8 +12,10 @@
 | `lib/bitboard.ts` | BigInt ビットボード演算のみ。副作用なし。 |
 | `lib/ai.ts` | アルファベータ探索のみ。UI 依存なし。 |
 | `lib/game.ts` | UI 向けゲーム状態管理。bitboard のラッパー。 |
-| `workers/ai.worker.ts` | Web Worker エントリポイント。AI 計算を UI スレッドから分離。 |
 | `components/` | React コンポーネント。ロジックを持たない。 |
+
+AI は `app/page.tsx` の `useEffect` から `setTimeout` で呼ぶ（UI スレッドで実行）。
+Web Worker は使わない（このプロジェクトの Next.js 16 + Turbopack 環境でバンドルが安定しないため）。
 
 ## 新機能を追加する場合
 

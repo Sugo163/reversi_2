@@ -1,38 +1,29 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { GameState } from '@/lib/game';
 import { newGame, applyMoveToState } from '@/lib/game';
+import { findBestMove } from '@/lib/ai';
 import Board from '@/components/Board';
 import ResultModal from '@/components/ResultModal';
 
 export default function Home() {
   const [state, setState] = useState<GameState | null>(null);
-  const workerRef = useRef<Worker | null>(null);
 
-  // Web Worker を一度だけ作成
+  // NOTE: AI 計算は重いので setTimeout で UI スレッドを開放
   useEffect(() => {
-    workerRef.current = new Worker(
-      new URL('../workers/ai.worker.ts', import.meta.url)
-    );
-    workerRef.current.onmessage = (e: MessageEvent<{ move: number }>) => {
+    if (!state || state.phase !== 'ai-thinking') return;
+    const aiIsBlack = !state.playerIsBlack;
+    const bb = state.bb;
+    const id = setTimeout(() => {
+      const move = findBestMove(bb, aiIsBlack);
       setState(prev => {
         if (!prev || prev.phase !== 'ai-thinking') return prev;
-        const { move } = e.data;
         if (move < 0) return { ...prev, phase: 'playing' };
         return applyMoveToState(prev, move);
       });
-    };
-    return () => { workerRef.current?.terminate(); };
-  }, []);
-
-  // AI の手番になったら Worker に計算を依頼
-  useEffect(() => {
-    if (!state || state.phase !== 'ai-thinking') return;
-    workerRef.current?.postMessage({
-      bb: { black: state.bb.black, white: state.bb.white },
-      myIsBlack: !state.playerIsBlack,
-    });
+    }, 30);
+    return () => clearTimeout(id);
   }, [state]);
 
   const handleSelectColor = useCallback((playerIsBlack: boolean) => {
@@ -50,7 +41,6 @@ export default function Home() {
     setState(null);
   }, []);
 
-  // 選択画面
   if (!state || state.phase === 'selecting') {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center bg-stone-100 gap-8 px-4">
