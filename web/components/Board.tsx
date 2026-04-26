@@ -46,12 +46,12 @@ export default function Board({
 
       {/* ボード */}
       <div
-        className="grid border-2 border-[#1b4332]"
+        className="grid border-2 border-[#0d2818]"
         style={{
           gridTemplateColumns: 'repeat(8, 1fr)',
-          backgroundColor: '#2d6a4f',
-          gap: '1px',
-          padding: '1px',
+          backgroundColor: '#0d2818',
+          gap: '2px',
+          padding: '2px',
         }}
       >
         {Array.from({ length: 64 }, (_, pos) => {
